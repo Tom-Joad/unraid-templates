@@ -30,6 +30,14 @@ jobs:
       - name: Lint shell scripts
         run: shellcheck scripts/*.sh
 
+      - name: Icon script compiles
+        run: python3 -m py_compile icons/src/make_icons.py
+
+      - name: Audit icon script dependencies
+        run: |
+          pip install pip-audit
+          pip-audit --progress-spinner off --requirement icons/src/requirements.txt
+
       - name: XML is well-formed and complete
         shell: python
         run: |
