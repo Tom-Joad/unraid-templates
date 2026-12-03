@@ -11,6 +11,11 @@ permissions:
 
 concurrency: sync-templates
 
+# No telemetry from gh.
+env:
+  GH_TELEMETRY: "false"
+  GH_NO_UPDATE_NOTIFIER: "1"
+
 jobs:
   sync:
     runs-on: ubuntu-latest
