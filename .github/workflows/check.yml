@@ -35,7 +35,7 @@ jobs:
 
       - name: Audit icon script dependencies
         run: |
-          pip install pip-audit
+          pip install -r icons/src/requirements-dev.txt
           pip-audit --progress-spinner off --requirement icons/src/requirements.txt
 
       - name: XML is well-formed and complete
