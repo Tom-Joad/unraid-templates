@@ -34,6 +34,9 @@ jobs:
         run: python3 -m py_compile icons/src/make_icons.py
 
       - name: Audit icon script dependencies
+        env:
+          # No update pings from pip (no telemetry from CI).
+          PIP_DISABLE_PIP_VERSION_CHECK: "1"
         run: |
           pip install -r icons/src/requirements-dev.txt
           pip-audit --progress-spinner off --requirement icons/src/requirements.txt
