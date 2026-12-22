@@ -59,6 +59,10 @@ pip install -r icons/src/requirements.txt
 python icons/src/make_icons.py Anton-Regular.ttf icons
 ```
 
+The check workflow audits these packages with `pip-audit`. It skips
+CVE-2026-137940 (pillow 13.0.0, ImageMath only, which the script doesn't
+use) until pillow ships a fix: an accepted exception of 2026-12-22.
+
 ## Licence
 
 [MIT](LICENSE)
