@@ -8,8 +8,8 @@
 #
 # The template is taken from the project's latest release (the tag the
 # published image is built from), so an unreleased change on main never
-# reaches Community Applications. Without a release (or when the GitHub API
-# can't be reached) it falls back to main and says so.
+# reaches Community Applications. Without a release it falls back to main and
+# says so; when the GitHub API can't be reached, the app is not synced.
 set -eu
 
 OWNER=Tom-Joad
@@ -31,15 +31,23 @@ cd "$(dirname "$0")/.."
 fetch() { curl -fsSL --max-time 30 --retry 3 --retry-all-errors "$@"; }
 
 # Latest release tag of a repository. Prints nothing when the project has no
-# release (404); fails when the API can't be reached, so a transient error
-# never turns into a sync from main.
+# release (404); fails when the API can't be reached or answers without a tag,
+# so a transient error never turns into a sync from main.
 latest_tag() {
   json=$(mktemp)
   code=$(curl -sSL --max-time 30 --retry 3 --retry-all-errors -o "$json" -w '%{http_code}' \
     ${GH_TOKEN:+-H "Authorization: Bearer $GH_TOKEN"} \
     "https://api.github.com/repos/$OWNER/$1/releases/latest") || code=000
   case $code in
-    200) sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p;T;q' "$json" ;;
+    200)
+      tag=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["tag_name"] or "")' "$json" 2>/dev/null) || tag=
+      if [ -z "$tag" ]; then
+        echo "$1: release lookup returned no tag" >&2
+        rm -f "$json"
+        return 1
+      fi
+      echo "$tag"
+      ;;
     404) ;;
     *) echo "$1: release lookup failed (HTTP $code)" >&2; rm -f "$json"; return 1 ;;
   esac
@@ -70,10 +78,14 @@ sync_app() {
   fi
   # Drop any icon of its own, then put ours right after the TemplateURL.
   # Written to a temporary file first, so a failure keeps the old copy.
-  sed -e '/<Icon>/d' \
+  if ! { sed -e '/<Icon>/d' \
       -e "s|<TemplateURL>.*</TemplateURL>|<TemplateURL>$HERE/templates/$app.xml</TemplateURL>\\
   <Icon>$HERE/icons/$app.png</Icon>|" \
-      "$tmp" > "$tmp.out" && mv "$tmp.out" "templates/$app.xml"
+      "$tmp" > "$tmp.out" && mv "$tmp.out" "templates/$app.xml"; }; then
+    echo "$app: cannot write templates/$app.xml" >&2
+    rm -f "$tmp" "$tmp.out"
+    return 1
+  fi
   rm -f "$tmp" "$tmp.out"
   echo "templates/$app.xml <- $repo/$path@$ref"
 }
@@ -89,6 +101,8 @@ $APPS
 EOF
 
 if [ -n "$failed" ]; then
+  # For the sync workflow, which keeps these apps as its pull request has them.
+  [ -z "${GITHUB_OUTPUT:-}" ] || echo "failed=${failed# }" >> "$GITHUB_OUTPUT"
   echo "Not synced:$failed" >&2
   exit 1
 fi
