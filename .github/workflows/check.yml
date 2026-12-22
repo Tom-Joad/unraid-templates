@@ -21,7 +21,9 @@ jobs:
       # never reach a commit: checked over the whole history.
       - name: No Claude Code local settings
         run: |
-          found=$(git log --all --format= --name-only -- ':(glob)**/.claude/settings.local.json' | sort -u)
+          # --full-history -m: also files that only a merged branch or the
+          # merge commit itself held.
+          found=$(git log --all --full-history -m --format= --name-only -- ':(glob)**/.claude/settings.local.json' | sort -u)
           if [ -n "$found" ]; then
             echo "::error::Claude Code local settings in the history: $found. Rotate any secret in them, then remove the file from the history."
             exit 1
@@ -56,9 +58,13 @@ jobs:
           errors = []
           option = re.compile(r"--[\w-]+(?:[ =](?!--)\S+)?")
           allowed_extra = re.compile(
-              r"^(--security-opt no-new-privileges|--memory=\S+|--stop-timeout \d+|--read-only"
-              r"|--cap-drop ALL|--cap-add SET[UG]ID)$")
-          secret = re.compile(r"TOKEN|KEY|PASSWORD|SECRET|WEBHOOK", re.I)
+              r"--security-opt no-new-privileges|--memory=\d+[bkmg]?|--stop-timeout \d+|--read-only"
+              r"|--cap-drop ALL|--cap-add SET[UG]ID")
+          secret = re.compile(r"TOKEN|KEY|PASS|PWD|SECRET|CREDENTIAL|WEBHOOK", re.I)
+          # Host networking only where the app needs it (the broadcast).
+          networks = {"wol-relay-container": {"host"}}
+          # Default folders: below a share only, so no docker.sock, /boot or /.
+          share = re.compile(r"/mnt/user/[^/]+(/[^/]+)*/?")
           ET.parse("ca_profile.xml")
           for path in sorted(glob.glob("templates/*.xml")):
               root = ET.parse(path).getroot()
@@ -82,23 +88,39 @@ jobs:
               if get("Registry") != "https://ghcr.io":
                   errors.append(f"{path}: <Registry> must be https://ghcr.io")
               for cfg in root.iter("Config"):
+                  values = [v.strip() for v in (cfg.get("Default"), cfg.text) if v and v.strip()]
+                  if cfg.get("Type") not in ("Variable", "Path", "Port"):
+                      errors.append(f"{path}: <Config> of type {cfg.get('Type')} is not in the standard")
+                  if cfg.get("Type") == "Path":
+                      for v in values:
+                          if not share.fullmatch(v) or ".." in v.split("/"):
+                              errors.append(f"{path}: the folder {v} must be below /mnt/user/<share>")
+                      if "docker.sock" in (cfg.get("Target") or ""):
+                          errors.append(f"{path}: the Docker socket must not be mounted")
                   if cfg.get("Type") != "Variable":
                       continue
                   var = cfg.get("Target") or cfg.get("Name") or ""
                   if var == "TZ":
                       errors.append(f"{path}: TZ variable (Unraid sets the time zone itself)")
                   # *_FORMAT only selects an output format (WEBHOOK_FORMAT), no secret.
-                  if secret.search(var) and not var.upper().endswith("_FORMAT") and cfg.get("Mask") != "true":
-                      errors.append(f"{path}: {var} holds a secret and needs Mask=\"true\"")
+                  if (secret.search(var) or secret.search(cfg.get("Name") or "")) and not var.upper().endswith("_FORMAT"):
+                      if cfg.get("Mask") != "true":
+                          errors.append(f"{path}: {var} holds a secret and needs Mask=\"true\"")
+                      if values:
+                          errors.append(f"{path}: {var} holds a secret and must have no default")
               app = os.path.basename(path)[:-4]
               if get("Repository") != f"ghcr.io/tom-joad/{app}:latest":
                   errors.append(f"{path}: <Repository> must be ghcr.io/tom-joad/{app}:latest (image = app = file name)")
               if get("Privileged").lower() != "false":
                   errors.append(f"{path}: <Privileged> must be false")
+              if get("Network") not in networks.get(app, {"bridge", "br0"}):
+                  errors.append(f"{path}: <Network> {get('Network')} is not in the standard for this app")
+              if get("PostArgs"):
+                  errors.append(f"{path}: <PostArgs> must be empty")
               # Same allowlist as the shared repository audit (ALLOWED_EXTRA).
               extra = get("ExtraParams")
               for p in option.findall(extra):
-                  if not allowed_extra.match(p):
+                  if not allowed_extra.fullmatch(p):
                       errors.append(f"{path}: <ExtraParams> `{p}` is not in the standard")
               if option.sub("", extra).strip():
                   errors.append(f"{path}: <ExtraParams> has text that is not a --option: {extra}")
