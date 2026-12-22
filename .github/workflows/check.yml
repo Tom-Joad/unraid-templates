@@ -37,9 +37,14 @@ jobs:
         env:
           # No update pings from pip (no telemetry from CI).
           PIP_DISABLE_PIP_VERSION_CHECK: "1"
+        # Accepted exception (owner, 2026-12-22): CVE-2026-137940 in pillow
+        # 13.0.0 (ImageMath division or modulo by -1 on mode I images) has no
+        # fixed release yet, and the icon script doesn't use ImageMath. Remove
+        # the ignore once pillow ships a fix; review by 2027-01-15.
         run: |
           pip install -r icons/src/requirements-dev.txt
-          pip-audit --progress-spinner off --requirement icons/src/requirements.txt
+          pip-audit --progress-spinner off --requirement icons/src/requirements.txt \
+            --ignore-vuln CVE-2026-137940
 
       - name: XML is well-formed and complete
         shell: python
