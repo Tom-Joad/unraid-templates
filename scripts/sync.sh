@@ -78,10 +78,14 @@ sync_app() {
   fi
   # Drop any icon of its own, then put ours right after the TemplateURL.
   # Written to a temporary file first, so a failure keeps the old copy.
-  sed -e '/<Icon>/d' \
+  if ! { sed -e '/<Icon>/d' \
       -e "s|<TemplateURL>.*</TemplateURL>|<TemplateURL>$HERE/templates/$app.xml</TemplateURL>\\
   <Icon>$HERE/icons/$app.png</Icon>|" \
-      "$tmp" > "$tmp.out" && mv "$tmp.out" "templates/$app.xml"
+      "$tmp" > "$tmp.out" && mv "$tmp.out" "templates/$app.xml"; }; then
+    echo "$app: cannot write templates/$app.xml" >&2
+    rm -f "$tmp" "$tmp.out"
+    return 1
+  fi
   rm -f "$tmp" "$tmp.out"
   echo "templates/$app.xml <- $repo/$path@$ref"
 }
