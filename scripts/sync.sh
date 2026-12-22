@@ -101,6 +101,8 @@ $APPS
 EOF
 
 if [ -n "$failed" ]; then
+  # For the sync workflow, which keeps these apps as its pull request has them.
+  [ -z "${GITHUB_OUTPUT:-}" ] || echo "failed=${failed# }" >> "$GITHUB_OUTPUT"
   echo "Not synced:$failed" >&2
   exit 1
 fi

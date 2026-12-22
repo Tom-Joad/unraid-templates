@@ -46,6 +46,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SYNC_STATUS: ${{ steps.copy.outputs.status }}
+          FAILED: ${{ steps.copy.outputs.failed }}
         run: |
           # Only the bot's own pull request from this repository counts: a
           # fork can open a pull request from a branch with the same name,
@@ -53,6 +54,19 @@ jobs:
           pr=$(gh pr list --head "$BRANCH" --state open --author app/github-actions \
             --json number,isCrossRepository \
             --jq '[.[] | select(.isCrossRepository == false)][0].number // empty')
+
+          # An app that could not be copied today is still as on main. Take it
+          # from the open pull request if that changes it, or the push below
+          # would drop the change from there.
+          if [ -n "$pr" ] && [ -n "$FAILED" ]; then
+            git fetch -q --depth=1 origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+            files=$(gh pr view "$pr" --json files --jq '.files[].path')
+            for app in $FAILED; do
+              if printf '%s\n' "$files" | grep -qxF "templates/$app.xml"; then
+                git checkout -q "origin/$BRANCH" -- "templates/$app.xml"
+              fi
+            done
+          fi
 
           # Stage first: git diff ignores new (untracked) files. (sync.sh never
           # deletes a template; a template is removed by a normal pull request.)
