@@ -17,7 +17,7 @@ HERE=https://raw.githubusercontent.com/$OWNER/unraid-templates/main
 
 # app  repository  path of the template in that repository
 APPS='
-scanbutler                   scanbutler                   unraid/scanbutler.xml
+documentbutler               documentbutler               unraid/documentbutler.xml
 tdld                         TDLD                         unraid/tdld.xml
 cf-managed-network-endpoint  cf-managed-network-endpoint  unraid/cf-managed-network-endpoint.xml
 ucg-config-backup            ucg-config-backup            unraid/ucg-config-backup.xml

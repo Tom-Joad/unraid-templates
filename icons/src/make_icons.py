@@ -27,7 +27,7 @@ GAP = 0.06               # line gap as a share of the font size
 MIN_FONT = 20            # smaller than this is not an icon worth shipping
 
 ICONS = {
-    "scanbutler": ["SCAN", "BUTLER"],
+    "documentbutler": ["DOCUMENT", "BUTLER"],
     "tdld": ["TDLD"],
     "cf-managed-network-endpoint": ["CF", "ENDPOINT"],
     "ucg-config-backup": ["UCG", "BACKUP"],
