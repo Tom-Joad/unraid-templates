@@ -5,7 +5,7 @@ images published by [Tom-Joad](https://github.com/Tom-Joad).
 
 | App | What it does | Project |
 | --- | --- | --- |
-| documentbutler | Turns scanned paper, mails and uploads into named, searchable PDFs; splits large stacks by content, feeds Paperless-ngx. Formerly scanbutler | [Tom-Joad/documentbutler](https://github.com/Tom-Joad/documentbutler) |
+| documentbutler | Scans and mail attachments into Paperless-ngx: searchable, named and tagged. Also splits stacks of paper. Formerly scanbutler | [Tom-Joad/documentbutler](https://github.com/Tom-Joad/documentbutler) |
 | tdld | yt-dlp on a timer, with a small web UI for the download lists | [Tom-Joad/TDLD](https://github.com/Tom-Joad/TDLD) |
 | cf-managed-network-endpoint | TLS endpoint for Cloudflare Zero Trust managed network detection | [Tom-Joad/cf-managed-network-endpoint](https://github.com/Tom-Joad/cf-managed-network-endpoint) |
 | ucg-config-backup | Scheduled config backups of a Ubiquiti UCG Ultra over the local UniFi OS API | [Tom-Joad/ucg-config-backup](https://github.com/Tom-Joad/ucg-config-backup) |
