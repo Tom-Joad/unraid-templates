@@ -144,7 +144,8 @@ jobs:
           sets = {
               "scripts/sync.sh (APPS)": names(r"^(\S+)\s+\S+\s+\S+$", block.group(1)) if block else set(),
               "templates/": {os.path.basename(p)[:-4] for p in glob.glob("templates/*.xml")},
-              "icons/": {os.path.basename(p)[:-4] for p in glob.glob("icons/*.png")},
+              # The old icon stays: containers installed as scanbutler load it.
+              "icons/": {os.path.basename(p)[:-4] for p in glob.glob("icons/*.png")} - {"scanbutler"},
               "icons/src/make_icons.py (ICONS)": names(r'^\s+"([a-z0-9-]+)": \[', read("icons/src/make_icons.py")),
               "ca_profile.xml": names(r"^- \*\*([a-z0-9-]+)\*\*", read("ca_profile.xml")),
               "README.md (table)": names(r"^\| ([a-z][a-z0-9-]*) \|", read("README.md")),

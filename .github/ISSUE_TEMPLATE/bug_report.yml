@@ -15,7 +15,7 @@ body:
     id: template
     attributes:
       label: Template
-      options: [buybutler, cf-managed-network-endpoint, panacontrol, scanbutler, tdld, ucg-config-backup, wol-relay-container]
+      options: [buybutler, cf-managed-network-endpoint, documentbutler, panacontrol, tdld, ucg-config-backup, wol-relay-container]
     validations:
       required: true
   - type: textarea

@@ -5,7 +5,7 @@ images published by [Tom-Joad](https://github.com/Tom-Joad).
 
 | App | What it does | Project |
 | --- | --- | --- |
-| scanbutler | Turns scanned paper into named, searchable PDFs; splits large stacks by content, feeds Paperless-ngx | [Tom-Joad/scanbutler](https://github.com/Tom-Joad/scanbutler) |
+| documentbutler | Turns scanned paper, mails and uploads into named, searchable PDFs; splits large stacks by content, feeds Paperless-ngx. Formerly scanbutler | [Tom-Joad/documentbutler](https://github.com/Tom-Joad/documentbutler) |
 | tdld | yt-dlp on a timer, with a small web UI for the download lists | [Tom-Joad/TDLD](https://github.com/Tom-Joad/TDLD) |
 | cf-managed-network-endpoint | TLS endpoint for Cloudflare Zero Trust managed network detection | [Tom-Joad/cf-managed-network-endpoint](https://github.com/Tom-Joad/cf-managed-network-endpoint) |
 | ucg-config-backup | Scheduled config backups of a Ubiquiti UCG Ultra over the local UniFi OS API | [Tom-Joad/ucg-config-backup](https://github.com/Tom-Joad/ucg-config-backup) |
@@ -26,7 +26,7 @@ Security problems with a template: see [SECURITY.md](SECURITY.md).
 Unraid no longer reads "Template repositories", so add the template by hand:
 
 1. Download the app's file from [templates/](templates/), for example
-   `scanbutler.xml`.
+   `documentbutler.xml`.
 2. Copy it to the flash drive: over the network share to
    `\\<UNRAID-IP>\flash\config\plugins\dockerMan\templates-user\`, or from the
    Unraid terminal into `/boot/config/plugins/dockerMan/templates-user/`.

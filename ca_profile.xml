@@ -3,7 +3,7 @@
   <Profile>
 Unraid templates for the container images published by Tom-Joad:
 
-- **scanbutler**: turns scanned paper into named, searchable PDFs; splits large stacks by content and feeds Paperless-ngx
+- **documentbutler**: turns scanned paper, mails and uploads into named, searchable PDFs; splits large stacks by content and feeds Paperless-ngx (formerly scanbutler)
 - **tdld**: yt-dlp on a timer, with a small web UI for the download lists
 - **cf-managed-network-endpoint**: TLS endpoint for Cloudflare Zero Trust managed network detection
 - **ucg-config-backup**: scheduled config backups of a Ubiquiti UCG Ultra over the local UniFi OS API
